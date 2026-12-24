@@ -1,7 +1,7 @@
 {
  "name": "Administración fuentes públicas",
  "description": "Catálogo de fuentes de datos de la Administración pública española, optimizado para agentes.",
- "generated": "2026-10-06",
+ "generated": "2026-12-24",
  "repo": "https://github.com/BquantFinance/Administracion-fuentes-publicas",
  "schema": "https://raw.githubusercontent.com/BquantFinance/Administracion-fuentes-publicas/main/schema/source.schema.json",
  "vocab": "https://raw.githubusercontent.com/BquantFinance/Administracion-fuentes-publicas/main/schema/vocab.yaml",
@@ -5311,8 +5311,8 @@
     {
      "path": "/datastore_search?resource_id={id}&limit={n}&offset={n}",
      "desc": "Filas de un recurso con datastore_active true, con filtro por igualdad, q por campo y selección de campos",
-     "example": "curl -s \"https://opendata.vlci.valencia.es/api/3/action/datastore_search?resource_id=40bfee57-c0a0-4d5b-adfc-d36888588066&filters=%7B%22Ano%22%3A%222024%22%7D\"",
-     "params": "limit 100 por defecto; filters={\"Ano\":\"2024\"} (igualdad exacta, el campo debe existir o responde 409); fields; sort",
+     "example": "curl -s \"https://opendata.vlci.valencia.es/api/3/action/datastore_search?resource_id=40bfee57-c0a0-4d5b-adfc-d36888588066&filters=%7B%22Periodo%22%3A%222024%22%7D\"",
+     "params": "limit 100 por defecto; filters={\"Periodo\":\"2024\"} (igualdad exacta, el campo debe existir o responde 409); fields; sort",
      "returns": "{result:{fields:[{id, type}], records:[{_id, ...}], total, _links:{start, next}}}; en presupuesto-de-gastos 4 filas, una por ejercicio, con importes como texto (386000000.0) y la cabecera larga con la clasificación entre paréntesis"
     },
     {
@@ -5356,7 +5356,9 @@
     "El catálogo entero cabe en una sola respuesta de package_search (rows=300 devolvió los 280 conjuntos con success true); no hace falta paginar.",
     "Los nombres de columna del datastore son frases largas con paréntesis, a veces truncadas (GASTOS CORRIENTES EN BIENES Y SERVICIOS (operaciones corrientes); usar datastore_info o fields para leerlos tal cual.",
     "datastore_search_sql no existe (400 Action name not known); usar filters o /datastore/dump.",
-    "Un filtro sobre una columna que no existe responde 409 con el campo en error.filters, no una lista vacía.",
+    {
+     "Un filtro sobre una columna que no existe responde 409 con el campo en error.filters, no una lista vacía. Los nombres cambian": "el ejercicio de presupuesto-de-gastos era Ano en octubre de 2026 y Periodo en diciembre."
+    },
     "Las capas del Geoportal no pasan por el datastore; la URL de cada capa está en los recursos de package_show y paginan con resultOffset.",
     "El GTFS de la EMT lleva la fecha en el nombre del fichero y cambia con cada publicación; sacar la URL del recurso de package_show cada vez.",
     "Las URL WFS de los metadatos usan /server/services/; con /server/rest/services/ la ruta WFSServer devuelve la página HTML del directorio REST.",
@@ -5375,7 +5377,7 @@
     "renfe-datos-abiertos"
    ],
    "status": "active",
-   "verified": "2026-10-06"
+   "verified": "2026-12-24"
   },
   {
    "id": "comunidad-madrid-datos-abiertos",

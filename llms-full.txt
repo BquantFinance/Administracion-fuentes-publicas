@@ -2,7 +2,7 @@
 
 > Datos públicos de España listos para construir productos: dónde está cada dato, cómo pedirlo, qué devuelve, qué trampas tiene (verificadas con llamadas reales) y código que ya lo trae resuelto. Para agentes y desarrolladores. Contenido en castellano, claves en inglés.
 
-Fuentes: 103 · Generado: 2026-10-06 · Formato: un bloque por fuente; '!!' marca trampas silenciosas (datos incompletos o distintos sin error); 'code:' es el módulo de fuentes_publicas.clientes, las llamadas y las herramientas MCP que ya traen la fuente; '!' marca trampas; '+' marca consejos; 'ej:' es una llamada lista para copiar. Recetas, identificadores y rutas muertas en indices/README.md.
+Fuentes: 103 · Generado: 2026-12-24 · Formato: un bloque por fuente; '!!' marca trampas silenciosas (datos incompletos o distintos sin error); 'code:' es el módulo de fuentes_publicas.clientes, las llamadas y las herramientas MCP que ya traen la fuente; '!' marca trampas; '+' marca consejos; 'ej:' es una llamada lista para copiar. Recetas, identificadores y rutas muertas en indices/README.md.
 
 # SECTOR legislacion-boletines: Legislación y boletines oficiales
 
@@ -1261,7 +1261,7 @@ summary: CKAN del Ayuntamiento de València con 280 conjuntos: presupuestos, rec
 !! ValenBisi: updated_at es texto dd/mm/aaaa y como cadena 17/09/2026 00:42:47 va por delante de 06/10/2026 15:02:51. Usar el máximo de update_jcd (epoch ms; 1791291760000 es 2026-10-06 13:02 UTC).
 !! Las capas ArcGIS cortan a 2000 sin error (exceededTransferLimit true): Manzanas (capa 215) tiene 4929. Pedir resultOffset=0, 2000 y 4000 con resultRecordCount=2000 y llegan 2000, 2000 y 929.
 !! El datastore guarda todo como text y sort ordena como cadena: sort=Importe desc en subvenciones-nominativas da 99330.0 primero, y el máximo es 7807911.55. Bajar /datastore/dump y convertir antes de ordenar.
-access: api-rest, ogc, download | auth: none | formats: json, csv, geojson, shp, kml, gml, xlsx, zip, rdf | update: daily | status: active | verified: 2026-10-06
+access: api-rest, ogc, download | auth: none | formats: json, csv, geojson, shp, kml, gml, xlsx, zip, rdf | update: daily | status: active | verified: 2026-12-24
 coverage: Municipio de València; presupuestos y recibos 2020-2025, calidad del aire desde 2016
 license: Creative Commons Attribution 4.0 (cc-by en 279 conjuntos y cc-by-sa en uno)
 base_url: https://opendata.vlci.valencia.es/api/3/action
@@ -1272,8 +1272,8 @@ docs_url: https://docs.ckan.org/en/latest/api/index.html
 - /package_show?id={name} :: Conjunto completo con sus recursos; el id del recurso con datastore_active true es el que pide datastore_search
   ej: curl -s "https://opendata.vlci.valencia.es/api/3/action/package_show?id=presupuesto-de-gastos"
   devuelve: {success, result:{name, title, resources[{id, format, datastore_active, url}]}}; un id inexistente da 404 con success false y error.message No encontrado
-- /datastore_search?resource_id={id}&limit={n}&offset={n} :: Filas de un recurso con datastore_active true, con filtro por igualdad, q por campo y selección de campos [limit 100 por defecto; filters={"Ano":"2024"} (igualdad exacta, el campo debe existir o responde 409); fields; sort]
-  ej: curl -s "https://opendata.vlci.valencia.es/api/3/action/datastore_search?resource_id=40bfee57-c0a0-4d5b-adfc-d36888588066&filters=%7B%22Ano%22%3A%222024%22%7D"
+- /datastore_search?resource_id={id}&limit={n}&offset={n} :: Filas de un recurso con datastore_active true, con filtro por igualdad, q por campo y selección de campos [limit 100 por defecto; filters={"Periodo":"2024"} (igualdad exacta, el campo debe existir o responde 409); fields; sort]
+  ej: curl -s "https://opendata.vlci.valencia.es/api/3/action/datastore_search?resource_id=40bfee57-c0a0-4d5b-adfc-d36888588066&filters=%7B%22Periodo%22%3A%222024%22%7D"
   devuelve: {result:{fields:[{id, type}], records:[{_id, ...}], total, _links:{start, next}}}; en presupuesto-de-gastos 4 filas, una por ejercicio, con importes como texto (386000000.0) y la cabecera larga con la clasificación entre paréntesis
 - https://opendata.vlci.valencia.es/datastore/dump/{resource_id}?format=csv :: Volcado completo de un recurso del datastore en un solo CSV, sin paginar
   ej: curl -s "https://opendata.vlci.valencia.es/datastore/dump/40bfee57-c0a0-4d5b-adfc-d36888588066?format=csv"
@@ -1295,7 +1295,7 @@ quirks: url-drift
 ! El catálogo entero cabe en una sola respuesta de package_search (rows=300 devolvió los 280 conjuntos con success true); no hace falta paginar.
 ! Los nombres de columna del datastore son frases largas con paréntesis, a veces truncadas (GASTOS CORRIENTES EN BIENES Y SERVICIOS (operaciones corrientes); usar datastore_info o fields para leerlos tal cual.
 ! datastore_search_sql no existe (400 Action name not known); usar filters o /datastore/dump.
-! Un filtro sobre una columna que no existe responde 409 con el campo en error.filters, no una lista vacía.
+! {'Un filtro sobre una columna que no existe responde 409 con el campo en error.filters, no una lista vacía. Los nombres cambian': 'el ejercicio de presupuesto-de-gastos era Ano en octubre de 2026 y Periodo en diciembre.'}
 ! Las capas del Geoportal no pasan por el datastore; la URL de cada capa está en los recursos de package_show y paginan con resultOffset.
 ! El GTFS de la EMT lleva la fecha en el nombre del fichero y cambia con cada publicación; sacar la URL del recurso de package_show cada vez.
 ! Las URL WFS de los metadatos usan /server/services/; con /server/rest/services/ la ruta WFSServer devuelve la página HTML del directorio REST.
