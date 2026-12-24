@@ -1295,7 +1295,7 @@ quirks: url-drift
 ! El catálogo entero cabe en una sola respuesta de package_search (rows=300 devolvió los 280 conjuntos con success true); no hace falta paginar.
 ! Los nombres de columna del datastore son frases largas con paréntesis, a veces truncadas (GASTOS CORRIENTES EN BIENES Y SERVICIOS (operaciones corrientes); usar datastore_info o fields para leerlos tal cual.
 ! datastore_search_sql no existe (400 Action name not known); usar filters o /datastore/dump.
-! {'Un filtro sobre una columna que no existe responde 409 con el campo en error.filters, no una lista vacía. Los nombres cambian': 'el ejercicio de presupuesto-de-gastos era Ano en octubre de 2026 y Periodo en diciembre.'}
+! Un filtro sobre una columna que no existe responde 409 con el campo en error.filters, no una lista vacía. Los nombres cambian (el ejercicio de presupuesto-de-gastos era Ano en octubre de 2026 y Periodo en diciembre).
 ! Las capas del Geoportal no pasan por el datastore; la URL de cada capa está en los recursos de package_show y paginan con resultOffset.
 ! El GTFS de la EMT lleva la fecha en el nombre del fichero y cambia con cada publicación; sacar la URL del recurso de package_show cada vez.
 ! Las URL WFS de los metadatos usan /server/services/; con /server/rest/services/ la ruta WFSServer devuelve la página HTML del directorio REST.
