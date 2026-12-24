@@ -27,6 +27,7 @@ endpoints:
     returns: "JSON de resultados SPARQL (head.vars y results.bindings)"
 alerts:
   - "El SPARQL sin la cabecera Accept: application/sparql-results+json responde 502 Bad Gateway, igual que si el servicio estuviera caído."
+  - "El 24-12-2026 respondía 500 «No servers available for service» también con la petición bien hecha: es avería del servicio, no del ejemplo. El índice de APIs y el BOPV contestaban."
 gotchas:
   - "El catálogo va sobre el buscador del CMS vasco (parámetros r01kQry) sin API de catálogo documentada; los datasets se sirven bajo rutas /contenidos/ds_*/."
   - "La portada y secciones alternan euskera y castellano según la ruta (/hasiera frente a /inicio); los contenidos duales existen en ambos idiomas."

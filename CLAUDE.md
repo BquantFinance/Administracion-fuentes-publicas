@@ -101,8 +101,8 @@ Judicial o UE, solo cuando lo indique el propietario.
 ## Estado (2026-10-01)
 
 - **Catálogo**: 102 fichas, 95 verificadas entre el 2026-10-01 y el 2026-10-05; las tres de Castilla y León llegaron por
-  la comunidad (PR 13, issue 6) y el portal ganó al revisarlo su API Opendatasoft (442 de 840 conjuntos). 37 llevan
-  `code` con las llamadas ejecutadas el 2026-10-05 (aemet-opendata no: sin clave no se pudo ejecutar).
+  la comunidad (PR 13, issue 6) y el portal ganó al revisarlo su API Opendatasoft (442 de 840 conjuntos). 38 llevan
+  `code` con las llamadas ejecutadas el 2026-10-05 (aemet-opendata con la llamada que hizo el flujo semanal con el secreto).
   En 2026-09-30 siguen datacomex (sin token), ree-redata y datos-gob-es-api (Incapsula) y bne-datos (Cloudflare); en
   `null`, fega-beneficiarios-pac, oepm-invenes y mitma-opendata-movilidad. 47 recetas, 14 productos. Desde el 2026-10-05, concursos de acreedores
   (BORME) en empresa_nif y el radar; en perfil_municipio, viviendas turísticas, compraventa de vivienda (mivau.indice
@@ -135,6 +135,11 @@ Judicial o UE, solo cuando lo indique el propietario.
   de 4 (se queda); almacén, 4 de 4 en BORME y BDNS como sin él pero con un 36 % menos de tokens y menos de la mitad de
   tiempo, solo tras avisar desde buscar, boe_sumario y los errores SQL (se queda), y en licitaciones de obras de un día
   1 de 2 con todas las correcciones frente a 0 de 2 sin él; siete fallos de código corregidos, entre ellos fecha_publicacion de PLACSP.
+  Séptima tanda (2026-10-05): campo `code`, en BORME y BDNS 4 de 4 frente a 3 de 4 sin él, un 16 % menos de tokens y la
+  mitad de tiempo (se queda; lo que ahorra es leer la llamada exacta); licitaciones de obras de un día, 0 de 8 con tres
+  versiones de las líneas y 2 de 2 en 125 s con `placsp.publicadas(fecha)` en la primera línea: una pregunta que encadena
+  tres trampas pide una función, no frases. Salieron y se corrigieron: las tablas de PLACSP del almacén juntan los tres
+  feeds sin aviso (ahora columna `feed` en las pistas y `sync --feeds 643`), `ckan.comparar` sin `sobran` y `bdns._get`.
 - **Publicación**: releases v0.1.0 a v0.3.0 y entrada `io.github.BquantFinance/catalogo-fuentes-publicas` en el registro
   oficial de MCP. Para otra versión, subir la versión en `server.json`, `pyproject.toml` y `mcpb/manifest.json` (y en
   los dos ficheros del plugin) y crear la release vX.Y.Z desde la web; `publicar-mcp.yml` empaqueta, adjunta y publica.
@@ -149,7 +154,11 @@ Judicial o UE, solo cuando lo indique el propietario.
   `pip install ...@v0.8.0` da fuentes-radar y perfil_municipio con cerca. La plantilla del radar instala @v0.8.0. v0.9.0
   (fecha_publicacion de PLACSP, placsp_ultimo con anuladas, avisos del almacén, BDNS en mantenimiento, Castilla y León)
   publicada el 2026-10-05 sobre 08fa35c: registro en 0.9.0, sha256 del .mcpb coincide y `pip install ...@v0.9.0` da
-  los cuatro comandos y las correcciones; la plantilla del radar instala @v0.9.0. Sin PyPI (propietario, 2026-10-05).
+  los cuatro comandos y las correcciones. v0.10.0 (placsp.publicadas, sync --feeds, pistas de feed, ckan.comparar con
+  sobran, code en 38 fichas) publicada el 2026-10-05 sobre c4d6117, tras un primer intento sobre 35be5d5 que falló en la
+  comprobación de versión (ficheros en 0.9.0): registro en 0.10.0, sha256 del .mcpb coincide (605f434f…) y `pip install
+  ...@v0.10.0` da los cuatro comandos, publicadas, sobran y sync --feeds; la plantilla del radar instala @v0.10.0. Sin
+  PyPI (propietario, 2026-10-05).
 - **CI**: `ci.yml` (validate, build al día y `test_clientes.py` en cada push) y `verificacion.yml` (lunes 06:17 UTC,
   manual y al cambiar el flujo: recetas, ejemplos de fichas, cargadores, ejemplos, forma de las fuentes, cifras de control
   (`scripts/cifras.yaml`: una cifra que deja de cuadrar falla aunque la URL responda) y enlaces desde la IP de GitHub;
@@ -160,7 +169,7 @@ Judicial o UE, solo cuando lo indique el propietario.
 
 ## Siguiente
 
-1. Medido todo lo que había (tandas 4 a 6, se queda todo). Medir cada pieza nueva antes de darla por buena; la tarea
+1. Medido todo lo que había (tandas 4 a 7, se queda todo). Medir cada pieza nueva antes de darla por buena; la tarea
    del importe con la coma perdida (issue 3) está en tareas.yaml sin ejecutar.
 2. Ronda desde una IP residencial para los hosts bloqueados (necesita al propietario): `python
    scripts/ronda_residencial.py` desde casa deja `ronda-residencial.md` (ejemplos de 18 fichas, recetas que las citan y

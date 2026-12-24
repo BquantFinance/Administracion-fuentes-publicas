@@ -267,6 +267,21 @@ def bdns_mantenimiento_con_200_no_es_pagina_vacia():
 
 
 @test
+def placsp_publicadas_ultima_version_y_anuladas():
+    """Séptima tanda: contar las instantáneas de un día da de menos; publicadas junta todas, deja la última versión de
+    cada id y marca las anuladas por el deleted-entry posterior."""
+    e = [x for x in placsp.parse_feed((M / "placsp-sin-dir3-y-prorroga.atom").read_bytes())[0] if x.get("fecha_publicacion") == "2026-10-02"][0]
+    vieja = dict(e, estado="PUB", updated="2026-10-02T10:00:00.000+02:00")
+    nueva = dict(e, estado="EV", updated="2026-10-03T09:00:00.000+02:00")
+    otra = dict(e, id="otra", fecha_publicacion="2026-10-01")
+    baja = {"id": e["id"], "updated": "2026-10-04T08:00:00.000+02:00", "deleted": True, "motivo": "ANULADA"}
+    r = placsp.publicadas("2026-10-02", entradas=iter([vieja, otra, baja, nueva]))
+    assert [x["id"] for x in r] == [e["id"]] and r[0]["estado"] == "EV" and r[0]["anulada"] and r[0]["anulada_el"] == baja["updated"]
+    r = placsp.publicadas("2026-10-02", entradas=iter([dict(baja, updated="2026-10-01T08:00:00.000+02:00"), nueva]))
+    assert not r[0]["anulada"] and r[0]["anulada_el"] is None  # una baja anterior a la última versión no anula
+
+
+@test
 def placsp_fecha_de_publicacion_es_la_del_anuncio_de_licitacion():
     # Entrada real del 643 (2026-10-01): DOC_CAN_ADJ del 01/10 delante del DOC_CN del 18/08
     entradas, _ = placsp.parse_feed((M / "placsp-entry-dos-anuncios.atom").read_bytes())
@@ -885,6 +900,52 @@ def code_valida_llamadas_y_herramientas():
     assert validate.partir_use("ckan.filas('gva', r, filters={'a': 1}): filas: todas") == ("ckan.filas('gva', r, filters={'a': 1})", "filas: todas")
     largo = {"module": "fuentes_publicas.clientes.boe", "use": ["boe.sumario('2026-10-05'): " + "x" * 130] * 4}
     assert "máximo 600" in " ".join(validate.validate_code("f", largo, h, c))
+
+
+class _RespuestaFalsa:
+    def __init__(self, status: int, cuerpo: bytes = b"", headers: dict | None = None):
+        self.status_code, self._cuerpo, self.headers = status, cuerpo, headers or {}
+
+    def iter_content(self, _n):
+        yield self._cuerpo
+
+    def close(self):
+        pass
+
+
+class _SesionFalsa:
+    def __init__(self, respuestas):
+        self.respuestas = list(respuestas)
+
+    def request(self, *a, **k):
+        return self.respuestas.pop(0)
+
+
+@test
+def check_recetas_429_es_blocked_y_respeta_retry_after():
+    # Un 429 (como los de AEMET en la verificación semanal) no es que la receta haya cambiado: va como blocked, no como fail
+    sys.path.insert(0, str(DIR.parent))
+    import check_recetas
+    esperas = []
+    dormir, check_recetas.time.sleep = check_recetas.time.sleep, esperas.append
+    try:
+        c = {"url": "https://opendata.aemet.es/x", "contains": "exito", "retries": 1}
+        res = check_recetas.run_check(_SesionFalsa([_RespuestaFalsa(429, b"{}", {"Retry-After": "30"})] * 2), c, 5, 4.0, True)
+        assert res["result"] == "blocked" and res["status"] == 429 and "límite de peticiones" in res["detail"], res
+        assert esperas == [30.0], esperas  # Retry-After en vez de --sleep
+        esperas.clear()
+        res = check_recetas.run_check(_SesionFalsa([_RespuestaFalsa(429, headers={"Retry-After": "3600"}),
+                                                    _RespuestaFalsa(200, b'"estado": 200, "exito"')]), c, 5, 4.0, True)
+        assert res["result"] == "ok" and res["attempt"] == 2 and esperas == [check_recetas.MAX_RETRY_AFTER], (res, esperas)
+        esperas.clear()
+        # Sin Retry-After, la espera de siempre; y un 500 sigue siendo fail
+        res = check_recetas.run_check(_SesionFalsa([_RespuestaFalsa(429), _RespuestaFalsa(500)]), c, 5, 4.0, True)
+        assert res["result"] == "fail" and res["status"] == 500 and esperas == [4.0], (res, esperas)
+        # Una receta que espera 429 a propósito no se reclasifica
+        res = check_recetas.run_check(_SesionFalsa([_RespuestaFalsa(429)]), {"url": "https://x", "status": 429}, 5, 4.0, True)
+        assert res["result"] == "ok", res
+    finally:
+        check_recetas.time.sleep = dormir
 
 
 if __name__ == "__main__":
